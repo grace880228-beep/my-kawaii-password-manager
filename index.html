@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秘密の帳號本</title>
+    <!-- 使用 Tailwind CSS 加速開發 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入可愛圓體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide 圖示庫 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #FFF8F0;
+        }
+        .kawaii-shadow { box-shadow: 4px 4px 0px 0px #FBD5D5; }
+        .kawaii-btn-shadow { box-shadow: 2px 2px 0px 0px #FBD5D5; }
+        .kawaii-btn-shadow:active { 
+            box-shadow: 0px 0px 0px 0px transparent; 
+            transform: translate(2px, 2px); 
+        }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body class="selection:bg-pink-200">
+
+    <div id="app" class="min-h-screen pb-24">
+        <!-- Header -->
+        <header class="pt-8 pb-4 px-4 text-center">
+            <div class="inline-flex items-center justify-center bg-white border-2 border-pink-200 rounded-full px-6 py-2 mb-4 kawaii-shadow">
+                <i data-lucide="sparkles" class="text-yellow-400 w-5 h-5 mr-2"></i>
+                <h1 class="text-xl font-bold text-gray-700 tracking-widest">秘密の帳號本</h1>
+                <i data-lucide="sparkles" class="text-yellow-400 w-5 h-5 ml-2"></i>
+            </div>
+            <p class="text-gray-400 text-sm">重要的小秘密都在這裡～ ♪</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-md mx-auto px-4">
+            <!-- Category Tabs -->
+            <div class="flex justify-between bg-white p-2 rounded-2xl border-2 border-pink-100 mb-6 kawaii-shadow">
+                <button onclick="setTab('all')" id="tab-all" class="tab-btn flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex-1 mx-1 bg-pink-400 text-white">全部</button>
+                <button onclick="setTab('web')" id="tab-web" class="tab-btn flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex-1 mx-1 text-gray-400">
+                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>網頁
+                </button>
+                <button onclick="setTab('game')" id="tab-game" class="tab-btn flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex-1 mx-1 text-gray-400">
+                    <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>遊戲
+                </button>
+                <button onclick="setTab('other')" id="tab-other" class="tab-btn flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex-1 mx-1 text-gray-400">
+                    <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>其他
+                </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="items-list" class="space-y-4">
+                <!-- 這裡會動態插入卡片 -->
+            </div>
+        </main>
+
+        <!-- Floating Add Button -->
+        <button onclick="openModal()" class="fixed bottom-6 right-6 w-14 h-14 bg-pink-400 text-white rounded-full flex items-center justify-center border-2 border-white shadow-lg transition-transform hover:scale-110 active:scale-95 z-20">
+            <i data-lucide="plus" class="w-8 h-8"></i>
+        </button>
+
+        <!-- Modal -->
+        <div id="modal" class="fixed inset-0 bg-black/30 backdrop-blur-sm hidden items-center justify-center z-50 px-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-6 border-4 border-pink-100 shadow-2xl">
+                <h2 class="text-center text-xl font-bold text-gray-700 mb-6">新增小秘密</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1 ml-2">標題 / 用途</label>
+                        <input id="in-title" type="text" placeholder="例如：Google" class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-300 text-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1 ml-2">類別</label>
+                        <select id="in-category" class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-300 text-gray-600">
+                            <option value="web">🌐 網頁</option>
+                            <option value="game">🎮 遊戲</option>
+                            <option value="other">📁 其他</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1 ml-2">帳號</label>
+                        <input id="in-account" type="text" placeholder="帳號名稱" class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-300 text-gray-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1 ml-2">密碼</label>
+                        <input id="in-password" type="text" placeholder="密碼內容" class="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-300 text-gray-600">
+                    </div>
+                    <div class="flex gap-3 pt-4">
+                        <button onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-gray-100 text-gray-500 font-bold">取消</button>
+                        <button onclick="addItem()" class="flex-1 py-3 rounded-xl bg-pink-400 text-white font-bold shadow-[0_4px_0_rgb(244,114,182)]">儲存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 opacity-0 transition-opacity duration-300 pointer-events-none z-50">
+            <span id="toast-msg" class="font-bold text-sm"></span>
+        </div>
+    </div>
+
+    <script>
+        // --- 狀態與資料管理 ---
+        let items = JSON.parse(localStorage.getItem('kawaii_pass_items') || '[]');
+        let currentTab = 'all';
+
+        // --- 初始化 ---
+        function init() {
+            render();
+            lucide.createIcons();
+        }
+
+        // --- 渲染畫面 ---
+        function render() {
+            const list = document.getElementById('items-list');
+            list.innerHTML = '';
+
+            const filtered = currentTab === 'all' ? items : items.filter(i => i.category === currentTab);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 opacity-50"><p class="text-gray-400">這裡空空的喔... (´･音･\`)</p></div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `bg-white border-2 border-pink-100 rounded-2xl p-4 kawaii-shadow relative`;
+                
+                const categoryLabel = item.category.toUpperCase();
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="font-bold text-gray-700">${item.title}</div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-pink-50 text-pink-400">${categoryLabel}</span>
+                        </div>
+                        <button onclick="deleteItem(${item.id})" class="text-gray-300 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-gray-50 rounded-xl p-2 flex items-center justify-between border border-gray-100">
+                            <span class="text-sm text-gray-600 truncate">${item.account}</span>
+                            <button onclick="copyText('${item.account}', '帳號')" class="p-1.5 bg-white rounded-lg border border-gray-200 text-gray-400 hover:text-pink-400"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-2 flex items-center justify-between border border-gray-100">
+                            <span class="text-sm text-gray-600 truncate tracking-tighter" id="pass-${item.id}">••••••••</span>
+                            <div class="flex gap-1">
+                                <button onclick="togglePass(${item.id}, '${item.password}')" class="p-1.5 text-gray-400"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                                <button onclick="copyText('${item.password}', '密碼')" class="p-1.5 bg-white rounded-lg border border-gray-200 text-gray-400 hover:text-pink-400"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // --- 功能函數 ---
+        function setTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-400', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            const active = document.getElementById('tab-' + tab);
+            active.classList.add('bg-pink-400', 'text-white');
+            active.classList.remove('text-gray-400');
+            render();
+        }
+
+        function openModal() { document.getElementById('modal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function addItem() {
+            const title = document.getElementById('in-title').value;
+            const account = document.getElementById('in-account').value;
+            const password = document.getElementById('in-password').value;
+            const category = document.getElementById('in-category').value;
+
+            if(!title || !account || !password) return showToast('請填寫完整喔！✨');
+
+            const newItem = { id: Date.now(), title, account, password, category };
+            items.unshift(newItem);
+            localStorage.setItem('kawaii_pass_items', JSON.stringify(items));
+            
+            render();
+            closeModal();
+            showToast('儲存成功了！📝');
+            
+            // 清空輸入
+            document.getElementById('in-title').value = '';
+            document.getElementById('in-account').value = '';
+            document.getElementById('in-password').value = '';
+        }
+
+        function deleteItem(id) {
+            if(confirm('要刪除嗎？(｡•́︿•̀｡)')) {
+                items = items.filter(i => i.id !== id);
+                localStorage.setItem('kawaii_pass_items', JSON.stringify(items));
+                render();
+                showToast('已刪除完畢 🗑️');
+            }
+        }
+
+        function copyText(text, type) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(type + '複製囉！💖');
+        }
+
+        function togglePass(id, realPass) {
+            const el = document.getElementById('pass-' + id);
+            if(el.innerText === '••••••••') {
+                el.innerText = realPass;
+            } else {
+                el.innerText = '••••••••';
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 2000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
